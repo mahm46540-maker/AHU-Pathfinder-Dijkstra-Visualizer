@@ -1,0 +1,21 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+
+# Archives and temporary files
+*.zip
+*.rar
+*.7z
+*.log
+*.tmp
+*.bak
+~$*
+
+# Secrets (none exist in this project; kept as a safety net)
+.env
+.env.*

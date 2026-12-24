@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AHU Pathfinder | Dijkstra Visualizer</title><meta name="description" content="Explore shortest paths step by step on an illustrative university campus or your own graph."><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="header"><div class="header-inner"><div class="brand"><div class="mark"><span>◆</span></div><div><strong>AHU Pathfinder</strong><small>Dijkstra Algorithm Visualizer</small></div></div><nav aria-label="Visualization modes"><button id="campusTab" class="nav active">Campus Map</button><button id="customTab" class="nav">Graph Builder</button></nav></div></header>
+<main>
+<div class="intro"><div><div class="eyebrow">AL-HUSSEIN BIN TALAL UNIVERSITY · COMPUTER ALGORITHMS</div><h1 id="headline">Explore the shortest path.</h1><p id="subtitle">Choose two locations and watch Dijkstra calculate the route, one step at a time.</p></div><div class="mode-tag" id="modeTag"><span></span> Illustrative campus</div></div>
+<div class="workbench">
+<section class="panel map-panel">
+<div class="panel-head"><div><h2 id="graphTitle">Campus network</h2><small id="graphSub">7 locations · 11 weighted connections</small></div><button id="loadExample" class="subtle" hidden>Load example</button></div>
+<div id="builder" hidden>
+<div class="builder-form"><div class="builder-row"><label>Node name<input id="nodeName" placeholder="e.g. H" maxlength="12"></label><button id="addNode" class="secondary">Add node</button><label class="remove-node">Remove node<select id="deleteNode"></select></label><button id="removeNode" class="secondary danger">Remove</button></div><div class="builder-row"><label>From<select id="edgeFrom"></select></label><label>To<select id="edgeTo"></select></label><label>Weight<input id="edgeWeight" type="number" min="0" step="any" value="1"></label><button id="addEdge" class="secondary">Add / update edge</button><button id="removeEdge" class="secondary danger">Remove edge</button></div><div id="editMessage" role="status"></div></div>
+</div>
+<div class="graph-surface"><canvas id="graph" aria-label="Weighted graph and highlighted Dijkstra execution"></canvas><div class="map-note" id="mapNote">SCHEMATIC · SAMPLE WEIGHTS</div></div>
+<div class="legend"><span><i class="dot unseen"></i> Unvisited</span><span><i class="dot tentative"></i> Discovered</span><span><i class="dot current"></i> Current</span><span><i class="dot visited"></i> Visited</span><span><i class="dot shortest"></i> Shortest path</span></div>
+<div class="playback"><button class="primary" id="run">▶ Run</button><button class="secondary" id="pause">Ⅱ Pause</button><button class="secondary" id="previous">Previous</button><button class="secondary" id="next">Next step</button><button class="secondary" id="reset">Reset</button><label class="speed">Speed <input type="range" id="speed" min="0.5" max="3" step="0.5" value="1"><strong id="speedVal">1×</strong></label></div>
+<div class="progress-line"><span id="progressText">Ready to run</span><div class="progress"><div id="progressFill"></div></div></div>
+</section>
+<aside class="panel execute">
+<div class="panel-head"><div><h2>Execution steps</h2><small>Live algorithm state</small></div><span class="tag" id="stepLabel">Ready</span></div>
+<div class="selectors"><label>Start location<select id="start"></select></label><label>Destination<select id="target"></select></label></div>
+<div class="explanation" id="explanation" aria-live="polite"><strong>Initialize distances</strong><p>Select a starting point to begin.</p></div>
+<div class="section-label">Distance table</div>
+<div class="table-scroll"><table><thead><tr><th>Node</th><th>Distance</th><th>Previous</th><th>Status</th></tr></thead><tbody id="distanceBody"></tbody></table></div>
+<div class="section-label">Priority queue <small>minimum first</small></div><div class="queue" id="queue"></div>
+<div class="section-label">Selected edges <small>cumulative distance</small></div><div class="history" id="history"></div>
+</aside>
+</div>
+<section class="panel result-section"><div class="route"><small>SHORTEST PATH</small><div id="pathResult" class="route-path">Run to find a route</div></div><div class="metric"><small>TOTAL DISTANCE</small><strong id="totalDistance">—</strong><span>sample units</span></div><div class="metric complexity"><small>TIME COMPLEXITY</small><strong>O((V + E) log V)</strong><span>Min-heap · adjacency list</span></div><div class="metric complexity"><small>SPACE COMPLEXITY</small><strong>O(V + E)</strong><span>Excludes visualization history</span></div></section>
+<footer>Educational prototype · Campus locations and distances are illustrative, not verified navigation data.</footer>
+</main><script src="algorithm.js"></script><script src="app.js"></script></body></html>
