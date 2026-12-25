@@ -656,3 +656,17 @@ footer {
     flex-basis: 25%;
   }
 }
+/* Fix graph label overlap on mobile */
+@media (max-width: 480px) {
+    .graph-surface {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .graph-surface .map-note {
+        position: static;
+        order: -1;
+        align-self: flex-start;
+        margin: 8px 8px 0;
+    }
+}
