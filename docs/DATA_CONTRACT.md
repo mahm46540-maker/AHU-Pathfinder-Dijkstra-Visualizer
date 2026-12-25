@@ -20,6 +20,7 @@ Produced by the graph interface; read by everything else.
 - Edges are undirected. `{a:"A", b:"B"}` and `{a:"B", b:"A"}` are the same edge, so store only one.
 - `w` is a finite number, zero or greater. `a` and `b` must be different, existing nodes.
 - An empty graph has `start: ""` and `target: ""`.
+- `target: "__ALL__"` means all locations: the search does not stop early, `path` stays empty, and the results are read from `dist` and `prev`.
 
 ## 2. Algorithm call
 
