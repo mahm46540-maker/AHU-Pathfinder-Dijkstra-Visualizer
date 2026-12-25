@@ -2,9 +2,12 @@ function sync() {
   const g = graph(),
     ids = g.nodes.map((n) => n.id);
   if (!ids.includes(g.start)) g.start = ids[0] || "";
-  if (!ids.includes(g.target)) g.target = ids[ids.length - 1] || "";
-  optionSelect($("start"), g.nodes, g.start, mode === "campus");
-  optionSelect($("target"), g.nodes, g.target, mode === "campus");
+ if (g.target !== "__ALL__" && !ids.includes(g.target))
+  g.target = ids[ids.length - 1] || "";
+ optionSelect($("start"), g.nodes, g.start, mode === "campus");
+optionSelect($("target"), g.nodes, g.target, mode === "campus");
+$("target").add(new Option("All Locations", "__ALL__"));
+$("target").value = g.target;
   for (const key of ["edgeFrom", "edgeTo", "deleteNode"]) {
     const old = $(key).value;
     optionSelect($(key), g.nodes, old || (key === "edgeTo" ? ids[1] : ids[0]));
