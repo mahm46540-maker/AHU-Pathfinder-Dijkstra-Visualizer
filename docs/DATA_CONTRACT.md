@@ -61,14 +61,14 @@ const steps = dijkstra(graph.nodes, graph.edges, graph.start, graph.target);
 
 - Last step with a non-empty `path`: route found.
 - Last step with an empty `path`: destination unreachable.
+- `queue` is in removal order: smaller distance first, and on a tie the entry added first.
 - Treat steps as read-only. Previous and Next only change the `cursor` index.
 - Do not pass steps through `JSON.stringify`: it turns `Infinity` into `null`.
 - After any change to the graph, `start` or `target`, call `restart()` to rebuild the steps.
 
 ## 4. Proposed changes
 
-1. Break ties by node id inside the heap, so `queue[0]` is always the next node visited.
-2. Add `status: "running" | "found" | "unreachable"`, so the interface does not have to infer it.
+1. Add `status: "running" | "found" | "unreachable"`, so the interface does not have to infer it.
 
 ## Changing this contract
 
