@@ -36,43 +36,41 @@ function render() {
   $("stepLabel").textContent = cursor === 0 ? "Ready" : s.done ? "Complete" : "Step " + cursor;
   const heading = $("explanation").querySelector("strong"),
     para = $("explanation").querySelector("p");
-
-    if (cursor === 0) {
-      heading.textContent = "Initialize distances";
-      para.textContent =
-        "Set " + g.start + " = 0, all other nodes = ∞. Insert start into the priority queue.";
-    } else {
-      heading.textContent = "Visit " + s.current + " · distance " + fmt(s.dist[s.current]);
-      let updates = s.updates
-        .filter((u) => u.changed)
-        .map(
-          (u) =>
-            u.node +
-            ": " +
-            fmt(u.old) +
-            " to " +
-            fmt(u.value) +
-            " (" +
-            fmt(s.dist[s.current]) +
-            " + " +
-            fmt(u.weight) +
-            ")",
-        );
-  
-        para.textContent =
-        (s.done && s.path.length
-          ? "Destination settled. "
-          : "Minimum-distance unvisited node selected. ") +
-        (updates.length
-          ? "Update " + updates.join(" · ")
-          : "No smaller neighbor distances.");
-  
-      if (s.done && !s.path.length) {
-        heading.textContent += " | No reachable route";
-        para.textContent +=
-          " The queue is empty; " + g.target +
-          " cannot be reached from " + g.start + ".";
-      }
+  if (cursor === 0) {
+    heading.textContent = "Initialize distances";
+    para.textContent =
+      "Set " + g.start + " = 0, all other nodes = ∞. Insert start into the priority queue.";
+  } else {
+    heading.textContent = "Visit " + s.current + " · distance " + fmt(s.dist[s.current]);
+    let updates = s.updates
+      .filter((u) => u.changed)
+      .map(
+        (u) =>
+          u.node +
+          ": " +
+          fmt(u.old) +
+          " to " +
+          fmt(u.value) +
+          " (" +
+          fmt(s.dist[s.current]) +
+          " + " +
+          fmt(u.weight) +
+          ")",
+      );
+    para.textContent =
+      (s.done && s.path.length
+        ? "Destination settled. "
+        : "Minimum-distance unvisited node selected. ") +
+      (updates.length ? "Update " + updates.join(" · ") : "No smaller neighbor distances.");
+    if (s.done && g.target === "__ALL__") {
+      heading.textContent += " | All Locations Processed";
+      para.textContent +=
+        " Shortest distances from " + g.start + " to all reachable nodes have been calculated.";
+    } else if (s.done && !s.path.length) {
+      heading.textContent += " | No reachable route";
+      para.textContent +=
+        " The queue is empty; " + g.target + " cannot be reached from " + g.start + ".";
+    }
   }
   for (const n of g.nodes) {
     const tr = document.createElement("tr");
@@ -103,12 +101,19 @@ function render() {
       ...s.history.map((h) => chip(h.from + "–" + h.to + " · " + fmt(h.d))),
     );
   else empty($("history"), "No selected edges yet");
-  $("pathResult").textContent = s.done
-    ? s.path.length
-      ? s.path.join(" → ")
-      : "No route found"
-    : "Run to find a route";
-  $("totalDistance").textContent = s.done && s.path.length ? fmt(s.dist[g.target]) : "—";
+  if (s.done && g.target === "__ALL__") {
+    $("pathResult").textContent = g.nodes.map((n) => n.id + ": " + fmt(s.dist[n.id])).join(" | ");
+
+    $("totalDistance").textContent = "N/A";
+  } else {
+    $("pathResult").textContent = s.done
+      ? s.path.length
+        ? s.path.join(" → ")
+        : "No route found"
+      : "Run to find a route";
+
+    $("totalDistance").textContent = s.done && s.path.length ? fmt(s.dist[g.target]) : "—";
+  }
   $("progressText").textContent =
     cursor === 0 ? "Ready to run" : "Step " + cursor + " of " + (steps.length - 1);
   $("progressFill").style.width =
@@ -233,7 +238,21 @@ function draw() {
     map = Object.fromEntries(g.nodes.map((n) => [n.id, n]));
   const key = (a, b) => [a, b].sort().join("|");
   const pathKeys = new Set();
-  if (s?.done) for (let i = 1; i < s.path.length; i++) pathKeys.add(key(s.path[i - 1], s.path[i]));
+  if (s?.done) {
+    if (g.target === "__ALL__") {
+      for (const n of g.nodes) {
+        const parent = s.prev[n.id];
+
+        if (parent != null && Number.isFinite(s.dist[n.id])) {
+          pathKeys.add(key(parent, n.id));
+        }
+      }
+    } else {
+      for (let i = 1; i < s.path.length; i++) {
+        pathKeys.add(key(s.path[i - 1], s.path[i]));
+      }
+    }
+  }
   const selected = new Set(s?.history.map((h) => key(h.from, h.to)) || []);
   for (const e of g.edges) {
     const a = map[e.a],
