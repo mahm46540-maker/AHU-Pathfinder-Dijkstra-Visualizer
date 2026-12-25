@@ -2,13 +2,15 @@
 class MinHeap {
   constructor() {
     this.a = [];
+    this.count = 0; // gives every entry its arrival number
   }
-  // Smaller distance first; equal distances are ordered by node id.
+  // Smaller distance first; equal distances leave in arrival order (oldest first).
   less(x, y) {
-    return x[0] < y[0] || (x[0] === y[0] && x[1].localeCompare(y[1]) < 0);
+    return x[0] < y[0] || (x[0] === y[0] && x[2] < y[2]);
   }
   push(v) {
     const a = this.a;
+    v[2] = this.count++;
     a.push(v);
     let i = a.length - 1;
     while (i > 0) {
@@ -43,7 +45,7 @@ function dijkstra(nodes,edges,start,target){
   if (!ids.includes(start) || (target !== "__ALL__" && !ids.includes(target))) return [];
   edges.forEach(e=>{if(!adj[e.a]||!adj[e.b]||!Number.isFinite(e.w)||e.w<0)throw Error('Invalid edge');adj[e.a].push([e.b,e.w]);adj[e.b].push([e.a,e.w]);});
   const heap=new MinHeap(),visited=new Set(),steps=[],history=[];dist[start]=0;heap.push([0,start]);
-  const snapshot=(current,updates,done=false)=>{let logical=heap.a.filter(([d,n])=>!visited.has(n)&&d===dist[n]);logical=[...new Map(logical.map(entry=>[entry[1],entry])).values()].sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));steps.push({dist:{...dist},prev:{...prev},visited:[...visited],current,updates,queue:logical,history:history.map(h=>({...h})),done,path:[]});};
+  const snapshot=(current,updates,done=false)=>{let logical=heap.a.filter(([d,n])=>!visited.has(n)&&d===dist[n]);logical=[...new Map(logical.map(entry=>[entry[1],entry])).values()].sort((a,b)=>a[0]-b[0]||a[2]-b[2]).map(([d,n])=>[d,n]);steps.push({dist:{...dist},prev:{...prev},visited:[...visited],current,updates,queue:logical,history:history.map(h=>({...h})),done,path:[]});};
   snapshot(null,[]);
   while(heap.a.length){const [d,u]=heap.pop();if(visited.has(u)||d!==dist[u])continue;visited.add(u);if(prev[u])history.push({from:prev[u],to:u,d});const updates=[];
     for(const [v,w] of adj[u]){if(visited.has(v))continue;const candidate=d+w;if(candidate<dist[v]){updates.push({node:v,old:dist[v],value:candidate,from:u,weight:w,changed:true});dist[v]=candidate;prev[v]=u;heap.push([candidate,v]);}else updates.push({node:v,old:dist[v],value:candidate,from:u,weight:w,changed:false});}
