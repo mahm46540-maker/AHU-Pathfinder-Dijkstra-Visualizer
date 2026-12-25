@@ -36,34 +36,43 @@ function render() {
   $("stepLabel").textContent = cursor === 0 ? "Ready" : s.done ? "Complete" : "Step " + cursor;
   const heading = $("explanation").querySelector("strong"),
     para = $("explanation").querySelector("p");
-  if (cursor === 0) {
-    heading.textContent = "Initialize distances";
-    para.textContent =
-      "Set " + g.start + " = 0, all other nodes = ∞. Insert start into the priority queue.";
-  } else if (s.done && !s.path.length) {
-    heading.textContent = "No reachable route";
-    para.textContent =
-      "The queue is empty; " + g.target + " cannot be reached from " + g.start + ".";
-  } else {
-    heading.textContent = "Visit " + s.current + " · distance " + fmt(s.dist[s.current]);
-    let updates = s.updates
-      .filter((u) => u.changed)
-      .map(
-        (u) =>
-          u.node +
-          ": " +
-          fmt(u.old) +
-          " to " +
-          fmt(u.value) +
-          " (" +
-          fmt(s.dist[s.current]) +
-          " + " +
-          fmt(u.weight) +
-          ")",
-      );
-    para.textContent =
-      (s.done ? "Destination settled. " : "Minimum-distance unvisited node selected. ") +
-      (updates.length ? "Update " + updates.join(" · ") : "No smaller neighbor distances.");
+
+    if (cursor === 0) {
+      heading.textContent = "Initialize distances";
+      para.textContent =
+        "Set " + g.start + " = 0, all other nodes = ∞. Insert start into the priority queue.";
+    } else {
+      heading.textContent = "Visit " + s.current + " · distance " + fmt(s.dist[s.current]);
+      let updates = s.updates
+        .filter((u) => u.changed)
+        .map(
+          (u) =>
+            u.node +
+            ": " +
+            fmt(u.old) +
+            " to " +
+            fmt(u.value) +
+            " (" +
+            fmt(s.dist[s.current]) +
+            " + " +
+            fmt(u.weight) +
+            ")",
+        );
+  
+        para.textContent =
+        (s.done && s.path.length
+          ? "Destination settled. "
+          : "Minimum-distance unvisited node selected. ") +
+        (updates.length
+          ? "Update " + updates.join(" · ")
+          : "No smaller neighbor distances.");
+  
+      if (s.done && !s.path.length) {
+        heading.textContent += " | No reachable route";
+        para.textContent +=
+          " The queue is empty; " + g.target +
+          " cannot be reached from " + g.start + ".";
+      }
   }
   for (const n of g.nodes) {
     const tr = document.createElement("tr");
