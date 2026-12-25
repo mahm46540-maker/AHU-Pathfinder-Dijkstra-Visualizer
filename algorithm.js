@@ -1,8 +1,42 @@
 // Original prototype implementation: Dijkstra using an adjacency list and binary min-heap.
 class MinHeap {
-  constructor(){this.a=[];}
-  push(v){const a=this.a;a.push(v);let i=a.length-1;while(i>0){let p=(i-1)>>1;if(a[p][0]<=a[i][0])break;[a[p],a[i]]=[a[i],a[p]];i=p;}}
-  pop(){const a=this.a;if(!a.length)return null;const root=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;while(true){let l=i*2+1,r=l+1,m=i;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m;}}return root;}
+  constructor() {
+    this.a = [];
+  }
+  // Smaller distance first; equal distances are ordered by node id.
+  less(x, y) {
+    return x[0] < y[0] || (x[0] === y[0] && x[1].localeCompare(y[1]) < 0);
+  }
+  push(v) {
+    const a = this.a;
+    a.push(v);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!this.less(a[i], a[p])) break;
+      [a[p], a[i]] = [a[i], a[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a;
+    if (!a.length) return null;
+    const root = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      while (true) {
+        const l = i * 2 + 1, r = l + 1;
+        let m = i;
+        if (l < a.length && this.less(a[l], a[m])) m = l;
+        if (r < a.length && this.less(a[r], a[m])) m = r;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+        i = m;
+      }
+    }
+    return root;
+  }
 }
 function dijkstra(nodes,edges,start,target){
   const ids=nodes.map(n=>n.id),adj=Object.fromEntries(ids.map(x=>[x,[]])),dist=Object.fromEntries(ids.map(x=>[x,Infinity])),prev=Object.fromEntries(ids.map(x=>[x,null]));
