@@ -33,7 +33,11 @@ HTML5, CSS3, vanilla JavaScript and the Canvas API. There are no frameworks, ext
 | `index.html` | Page structure and controls |
 | `style.css` | Layout, colours and responsive rules |
 | `algorithm.js` | Binary min-heap, Dijkstra and the execution trace |
-| `app.js` | Graph data, builder, canvas drawing, tables and playback |
+| `state.js` | Sample graph and shared state (shared) |
+| `graph-ui.js` | Graph builder and selectors |
+| `visualization.js` | Canvas drawing, tables and explanations |
+| `controls.js` | Run, pause, step, reset and speed |
+| `app.js` | Connects the parts and starts the app (shared) |
 | `docs/DATA_CONTRACT.md` | Data formats shared by all parts of the app |
 
 ## Algorithm
