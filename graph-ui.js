@@ -1,3 +1,4 @@
+let draggedNode = null;
 function optionSelect(el, items, chosen, withNames = false) {
   el.replaceChildren(
     ...items.map((n) => {
@@ -16,6 +17,21 @@ function position(i) {
   const a = (i / Math.max(custom.nodes.length + 1, 8)) * Math.PI * 2 - Math.PI / 2;
   return { x: 450 + 300 * Math.cos(a), y: 265 + 175 * Math.sin(a) };
 }
+  
+ function getNodeAt(x, y) {
+  const g = graph();
+
+  for (const n of g.nodes) {
+    const dx = n.x - x;
+    const dy = n.y - y;
+
+    if (Math.sqrt(dx * dx + dy * dy) <= 25) {
+      return n;
+    }
+  }
+
+  return null;
+}
 function addNode() {
   let id = $("nodeName").value.trim();
   if (!id) return editMessage("Enter a node name.");
@@ -23,10 +39,20 @@ function addNode() {
     return editMessage("Use 1–12 letters, digits, underscores or hyphens.");
   if (custom.nodes.some((n) => n.id === id)) return editMessage("This node already exists.");
   if (custom.nodes.length >= 25) return editMessage("Prototype supports up to 25 nodes.");
-  custom.nodes.push({ id, name: id, ...position(custom.nodes.length) });
-  $("nodeName").value = "";
-  editMessage("Node " + id + " added.");
-  sync();
+ const index = custom.nodes.length;
+
+  const columns = 4;
+ const spacingX = 140;
+ const spacingY = 100;
+
+ const x = 120 + (index % columns) * spacingX;
+ const y = 120 + Math.floor(index / columns) * spacingY;
+
+custom.nodes.push({ id, name: id, x, y });
+$("nodeName").value = "";
+editMessage("Node " + id + " added.");
+
+sync();
 }
 function edgeChange(remove) {
   const a = $("edgeFrom").value,
@@ -58,6 +84,7 @@ $("target").onchange = () => {
   restart();
 };
 $("addNode").onclick = addNode;
+$("autoArrange").onclick = autoArrange;
 $("nodeName").onkeydown = (e) => {
   if (e.key === "Enter") addNode();
 };
@@ -81,3 +108,66 @@ $("loadExample").onclick = () => {
   editMessage("Notebook example restored.");
   sync();
 };
+canvas.addEventListener("mousedown", (e) => {
+  const rect = canvas.getBoundingClientRect();
+
+  const x = (e.clientX - rect.left) * (900 / rect.width);
+  const y = (e.clientY - rect.top) * (530 / rect.height);
+
+  draggedNode = getNodeAt(x, y);
+
+  console.log("clicked", draggedNode);
+});
+canvas.addEventListener("mousemove", (e) => {
+  if (!draggedNode) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+   const x = (e.clientX - rect.left) * (900 / rect.width);
+   const y = (e.clientY - rect.top) * (530 / rect.height);
+
+  let newX = Math.max(25, Math.min(875, x));
+let newY = Math.max(25, Math.min(505, y));
+
+let overlap = false;
+
+for (const n of graph().nodes) {
+  if (n === draggedNode) continue;
+
+  const dx = n.x - newX;
+  const dy = n.y - newY;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+
+  if (distance < 50) {
+    overlap = true;
+    break;
+  }
+}
+
+if (!overlap) {
+  draggedNode.x = newX;
+  draggedNode.y = newY;
+}
+
+  draw();
+});
+  canvas.addEventListener("mouseup", () => {
+   draggedNode = null;
+});
+function autoArrange() {
+  const nodes = custom.nodes;
+
+  const columns = 4;
+  const spacingX = 140;
+  const spacingY = 100;
+
+  nodes.forEach((n, i) => {
+    const col = i % columns;
+    const row = Math.floor(i / columns);
+
+    n.x = 120 + col * spacingX;
+    n.y = 120 + row * spacingY;
+  });
+
+  draw();
+}
