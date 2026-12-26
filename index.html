@@ -111,19 +111,12 @@
             <p>Select a starting point to begin.</p>
           </div>
           <div class="section-label">Distance table</div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Node</th>
-                  <th>Distance</th>
-                  <th>Previous</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="distanceBody"></tbody>
-            </table>
-          </div>
+<div class="table-scroll">
+  <table id="dijkstraTable">
+    <thead id="distanceHead"></thead>
+    <tbody id="distanceBody"></tbody>
+  </table>
+</div>
           <div class="section-label">Priority queue <small>minimum first</small></div>
           <div class="queue" id="queue"></div>
           <div class="section-label">Selected edges <small>cumulative distance</small></div>

@@ -72,27 +72,49 @@ function render() {
         " The queue is empty; " + g.target + " cannot be reached from " + g.start + ".";
     }
   }
+  const header = document.createElement("tr");
+
+["Step", "Selected", ...g.nodes.map(n => n.id)]
+  .forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    header.append(th);
+  });
+
+$("distanceHead").replaceChildren(header);
+
+for (let i = 0; i <= cursor; i++) {
+  const step = steps[i];
+  const tr = document.createElement("tr");
+
+  tr.append(
+    cell(i === 0 ? "Initial" : i),
+    cell(step.current ?? "-")
+  );
+
   for (const n of g.nodes) {
-    const tr = document.createElement("tr");
-    let status = s.visited.includes(n.id)
-      ? "Visited"
-      : Number.isFinite(s.dist[n.id])
-        ? "Discovered"
-        : "Unvisited";
-    if (s.current === n.id) {
-      status = "Current";
-      tr.classList.add("active-row");
-    } else if (s.visited.includes(n.id)) tr.classList.add("done-row");
-    if (s.done && s.path.includes(n.id)) {
-      status = "Path";
-      tr.classList.add("path-row");
+    const distance = fmt(step.dist[n.id]);
+    const previous = step.prev[n.id];
+
+    const td = cell(
+      previous == null
+        ? distance
+        : `${distance}, ${previous}`
+    );
+
+    if (step.visited.includes(n.id)) {
+      td.style.fontWeight = "bold";
     }
-    tr.append(cell(n.id), cell(fmt(s.dist[n.id])), cell(s.prev[n.id] || "—"));
-    const t = cell(status);
-    t.className = "state";
-    tr.append(t);
-    $("distanceBody").append(tr);
+
+    tr.append(td);
   }
+
+  if (i === cursor) {
+    tr.classList.add("active-row");
+  }
+
+  $("distanceBody").append(tr);
+}
   if (s.queue.length)
     $("queue").replaceChildren(...s.queue.map(([d, n]) => chip(n + " · " + fmt(d))));
   else empty($("queue"), "Empty");
