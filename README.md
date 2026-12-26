@@ -10,9 +10,10 @@ Computer Algorithms semester project, Al-Hussein Bin Talal University. Track: Al
 
 - **Campus Map:** a sample graph with 7 locations and 11 weighted connections.
 - **Graph Builder:** add and remove nodes; add, update and remove weighted edges (up to 25 nodes).
-- Choose any start and destination node.
+- Drag nodes with the mouse, or use **Auto Arrange** to lay them out in a grid.
+- Choose any start and destination node, or **All Locations** to get the distance to every reachable node.
 - Playback with Run, Pause, Previous, Next step, Reset and speed control (0.5× to 3×).
-- Live distance table, priority queue, selected edges and an explanation of each step.
+- Step-by-step distance table (distance and previous node), priority queue, selected edges and an explanation of each step.
 - Final shortest path and total distance, or a clear message when no route exists.
 
 ## Run it
@@ -42,7 +43,7 @@ HTML5, CSS3, vanilla JavaScript and the Canvas API. There are no frameworks, ext
 
 ## Algorithm
 
-The graph is undirected and stored as an adjacency list. The algorithm repeatedly removes the closest unvisited node from a binary min-heap and relaxes its edges. It skips outdated heap entries and stops when the destination is settled.
+The graph is undirected and stored as an adjacency list. The algorithm repeatedly removes the closest unvisited node from a binary min-heap and relaxes its edges. Equal distances leave the queue oldest first. It skips outdated heap entries and stops when the destination is settled, unless All Locations is selected.
 
 | | Complexity |
 | --- | --- |
@@ -54,7 +55,11 @@ These figures cover the algorithm itself. The history recorded for the visualiza
 ## Limitations
 
 - Edges are undirected and weights must be zero or greater.
-- Nodes cannot be dragged or renamed.
+- Nodes cannot be renamed.
+- Dragging works with a mouse only, not touch.
+- Nodes added beyond the 16th can appear outside the drawing area.
+- A node added after a deletion can overlap an existing node.
+- The distance table does not scroll to the current step automatically.
 - Custom graphs are lost when the page is reloaded.
 
 ## Team
