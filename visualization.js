@@ -114,6 +114,21 @@ for (let i = 0; i <= cursor; i++) {
   }
 
   $("distanceBody").append(tr);
+  if (i === cursor) {
+    tr.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest"
+    });
+}
+}
+const activeRow = $("distanceBody").querySelector(".active-row");
+
+if (activeRow) {
+    activeRow.scrollIntoView({
+        block: "nearest",
+        inline: "nearest"
+    });
 }
   if (s.queue.length)
     $("queue").replaceChildren(...s.queue.map(([d, n]) => chip(n + " · " + fmt(d))));
@@ -166,73 +181,39 @@ function line(x, y, x2, y2, color, width) {
   ctx.stroke();
 }
 function text(t, x, y, color, size = 14, weight = 600) {
-  ctx.font = weight + " " + size + "px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = color;
-  ctx.fillText(t, x, y);
+    ctx.save();
+
+    ctx.font = weight + " " + size + "px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+if (color !== "white" && color !== "#fff" && color !== "#ffffff") {
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.strokeText(t, x, y);
 }
+
+    ctx.fillStyle = color;
+    ctx.fillText(t, x, y);
+
+    ctx.restore();
+}
+const campusBg = new Image();
+campusBg.onload = () => draw();
+campusBg.src = "campus-l.jpeg";
+
 function terrain() {
-  ctx.fillStyle = "#eaf0e3";
-  ctx.fillRect(0, 0, 900, 530);
-  rounded(27, 57, 846, 453, 24, "#e1ebd9", "#d0ddca");
-  // Deliberately schematic campus grounds, not geographic coordinates.
-  for (const [x, y, w, h] of [
-    [26, 160, 125, 65],
-    [342, 36, 187, 73],
-    [657, 30, 178, 70],
-    [38, 335, 180, 47],
-    [327, 449, 175, 61],
-    [676, 385, 190, 78],
-  ]) {
-    rounded(x + 5, y + 7, w, h, 5, "#c8d5c2");
-    rounded(x, y, w, h, 5, "#f7f0df", "#d0c6b3");
-    rounded(x + 7, y + 7, w - 14, h - 14, 3, "#ede2c9");
-    for (let i = 16; i < w - 10; i += 26) rounded(x + i, y + 12, 12, 7, 2, "#a3bbb8");
-  }
-  line(66, 294, 823, 294, "#f9f7ed", 40);
-  line(293, 58, 293, 502, "#f9f7ed", 34);
-  line(575, 61, 575, 505, "#f9f7ed", 22);
-  rounded(480, 323, 73, 57, 18, "#c8deb7", "#b7d1aa");
-  const trees = [
-    [64, 86],
-    [92, 112],
-    [205, 73],
-    [250, 107],
-    [338, 186],
-    [369, 185],
-    [535, 158],
-    [590, 112],
-    [603, 196],
-    [830, 143],
-    [803, 205],
-    [61, 457],
-    [88, 478],
-    [202, 468],
-    [248, 455],
-    [590, 451],
-    [622, 467],
-    [808, 483],
-    [862, 322],
-    [866, 368],
-    [653, 247],
-    [210, 205],
-    [244, 246],
-    [552, 393],
-    [595, 385],
-    [485, 196],
-  ];
-  for (const [x, y] of trees) {
-    ctx.fillStyle = "#a1be94";
-    ctx.beginPath();
-    ctx.arc(x + 2, y + 3, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#749f71";
-    ctx.beginPath();
-    ctx.arc(x, y, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
+    if (campusBg.complete && campusBg.naturalWidth > 0) {
+     ctx.save();
+ctx.globalAlpha = 0.65;
+ctx.drawImage(campusBg, 0, 0, 900, 530);
+ctx.restore();
+    } else {
+        ctx.fillStyle = "#f1f3ef";
+        ctx.fillRect(0, 0, 900, 530);
+    }
 }
+
 function draw() {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width) return;
@@ -282,14 +263,14 @@ function draw() {
     if (!a || !b) continue;
     const final = pathKeys.has(key(e.a, e.b)),
       used = selected.has(key(e.a, e.b));
-    line(a.x, a.y, b.x, b.y, "#fffdf6", final ? 11 : 8);
+    line(a.x, a.y, b.x, b.y, mode === "campus" ? "#c9bda5" : "#fffdf6", mode === "campus" ? 13 : (final ? 11 : 8));
     line(
       a.x,
       a.y,
       b.x,
       b.y,
       final ? "#159b65" : used ? "#527e95" : "#8caaa9",
-      final ? 6 : used ? 4 : 2.5,
+    final ? 6 : used ? 4 : (mode === "campus" ? 3.5 : 2.5),
     );
   }
   for (const e of g.edges) {
@@ -311,7 +292,7 @@ function draw() {
     );
     text(fmt(e.w), x, y, final ? "#fff" : "#385e60", 15, 800);
   }
-  for (const n of g.nodes) {
+   for (const n of g.nodes) {
     const path = s?.done && s.path.includes(n.id),
       cur = s?.current === n.id,
       visited = s?.visited.includes(n.id),
@@ -352,20 +333,67 @@ function draw() {
       n.id.length > 3 ? 13 : 21,
       800,
     );
-    if (mode === "campus") {
-      const name = n.name;
-      ctx.font = "700 13px system-ui";
-      const width = ctx.measureText(name).width + 18;
-      rounded(n.x - width / 2, n.y + 28, width, 23, 5, "#ffffffee", "#dbe5d9");
-      text(name, n.x, n.y + 40, "#3c5d5e", 13, 700);
+   if (mode === "campus") {
+  const names = {
+    G: ["Business "],
+    K: ["Education &", "Library"],
+    L: [ "Registration"],
+    N: ["Jordan Hall"],
+    M: ["Student", "Cafeteria"]
+  };
+
+  const lines = names[n.id] || [n.name];
+
+ lines.forEach((name, i) => {
+    let side = ["F", "G", "H"].includes(n.id);
+
+    let dx = side ? 65 : 0;
+    let dy = side ? 0 : 34;
+
+    if (n.id === "F") {
+        dx = -50;
+        dy = 0;
     }
+
+    if (n.id === "H") {
+        dx = 40;
+        dy = 0;
+    }
+
+  const lx = n.x + dx;
+const ly = n.y + dy + i * 18;
+
+ctx.font = "800 15px system-ui";
+const lw = ctx.measureText(name).width + 12;
+
+rounded(
+    lx - lw / 2,
+    ly - 9,
+    lw,
+    18,
+    5,
+    "#fffffff0"
+);
+
+text(name, lx, ly, "#183c4b", 15, 800);
+});
+}
     if (n.id === g.start || n.id === g.target) {
       const label =
         n.id === g.start && n.id === g.target ? "START / END" : n.id === g.start ? "START" : "END";
-      ctx.font = "800 11px system-ui";
-      let w = ctx.measureText(label).width + 14;
-      rounded(n.x - w / 2, n.y - 43, w, 17, 4, "#183c4b");
-      text(label, n.x, n.y - 34.5, "white", 10, 800);
+      ctx.save();
+
+ctx.font = "800 13px system-ui";
+let w = ctx.measureText(label).width + 18;
+
+rounded(n.x - w / 2, n.y - 47, w, 20, 5, "#183c4b");
+
+ctx.fillStyle = "#ffffff";
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillText(label, n.x, n.y - 37);
+
+ctx.restore();
     }
   }
 }
