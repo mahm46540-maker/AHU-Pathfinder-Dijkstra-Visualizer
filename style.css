@@ -669,4 +669,13 @@ footer {
         align-self: flex-start;
         margin: 8px 8px 0;
     }
+   
+}
+.graph-surface {
+    background: url("campus-loc.jpeg") center / 100% 100% no-repeat !important;
+}
+
+.graph-surface canvas,
+.graph-surface svg {
+    background: transparent !important;
 }
