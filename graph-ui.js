@@ -13,11 +13,21 @@ function optionSelect(el, items, chosen, withNames = false) {
 function editMessage(text) {
   $("editMessage").textContent = text;
 }
-function position(i) {
-  const a = (i / Math.max(custom.nodes.length + 1, 8)) * Math.PI * 2 - Math.PI / 2;
-  return { x: 450 + 300 * Math.cos(a), y: 265 + 175 * Math.sin(a) };
+// 5 x 5 grid: one slot for each of the 25 nodes, all inside the 900 x 530 canvas.
+function gridSlot(i) {
+  return { x: 90 + (i % 5) * 180, y: 80 + Math.floor(i / 5) * 95 };
 }
-  
+// First slot that no node is close to, so a new node never lands on another one.
+function freePosition() {
+  const gap = (p) => Math.min(...custom.nodes.map((n) => Math.hypot(n.x - p.x, n.y - p.y)));
+  for (let i = 0; i < 25; i++) if (gap(gridSlot(i)) >= 70) return gridSlot(i);
+  // Dragged nodes can block every slot: take the point farthest from all nodes.
+  let best = gridSlot(0);
+  for (let x = 40; x <= 860; x += 20)
+    for (let y = 60; y <= 480; y += 20) if (gap({ x, y }) > gap(best)) best = { x, y };
+  return best;
+}
+
  function getNodeAt(x, y) {
   const g = graph();
 
@@ -39,16 +49,7 @@ function addNode() {
     return editMessage("Use 1–12 letters, digits, underscores or hyphens.");
   if (custom.nodes.some((n) => n.id === id)) return editMessage("This node already exists.");
   if (custom.nodes.length >= 25) return editMessage("Prototype supports up to 25 nodes.");
- const index = custom.nodes.length;
-
-  const columns = 4;
- const spacingX = 140;
- const spacingY = 100;
-
- const x = 120 + (index % columns) * spacingX;
- const y = 120 + Math.floor(index / columns) * spacingY;
-
-custom.nodes.push({ id, name: id, x, y });
+  custom.nodes.push({ id, name: id, ...freePosition() });
 $("nodeName").value = "";
 editMessage("Node " + id + " added.");
 
@@ -155,19 +156,6 @@ if (!overlap) {
    draggedNode = null;
 });
 function autoArrange() {
-  const nodes = custom.nodes;
-
-  const columns = 4;
-  const spacingX = 140;
-  const spacingY = 100;
-
-  nodes.forEach((n, i) => {
-    const col = i % columns;
-    const row = Math.floor(i / columns);
-
-    n.x = 120 + col * spacingX;
-    n.y = 120 + row * spacingY;
-  });
-
+  custom.nodes.forEach((n, i) => Object.assign(n, gridSlot(i)));
   draw();
 }
